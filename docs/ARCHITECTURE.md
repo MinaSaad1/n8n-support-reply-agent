@@ -20,6 +20,8 @@ The pipeline is linear and single-use, so it lives on one canvas. If you later e
 
 ## Segment A — Knowledge Base Ingest
 
+![Segment A](../screenshots/segment-a-knowledge-ingest.png)
+
 ```
 Ingest On Demand ─┐
                   ├─► List KB Files ─► Fetch Ingest Ledger ─► Select New Or Changed
@@ -56,6 +58,8 @@ The loader attaches `doc_id`, `doc_title` and `doc_url` as chunk metadata. That 
 ---
 
 ## Segment B — Deflection Pipeline
+
+![Segment B](../screenshots/segment-b-deflection-pipeline.png)
 
 ### Intake
 
@@ -139,6 +143,8 @@ That backward link from `Approval Granted` into `Unmask Answer` is intentional: 
 ---
 
 ## Segment C — Weekly Metrics
+
+![Segment C](../screenshots/segment-c-weekly-metrics.png)
 
 One CTE over the last seven days, aggregated into a single row with two `jsonb_agg` sub-selects, then formatted to HTML in a Code node and emailed.
 
