@@ -7,8 +7,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -1420,
-        -1800
+        -2220,
+        -1040
       ],
       "parameters": {
         "content": "# Support Deflection Desk\n\nOne canvas, three segments, one import. It answers the tickets it can prove an\nanswer for, and escalates the ones it cannot.\n\n**The idea:** a drafting agent writes a grounded answer out of your own docs,\nthen a **second model from a different vendor** grades that answer before\nanything is sent. Only drafts that survive the grader go out on their own.\nEverything else reaches a human with the draft and the grader's objections\nattached, so reviewing is faster than writing from scratch.\n\n**Segments**\n- **A** Knowledge Base Ingest, Drive folder to pgvector, change-detected\n- **B** Deflection Pipeline, ticket in, cited reply or escalation out\n- **C** Weekly Metrics, deflection rate, escalations, and the KB gaps behind them\n\n**Before the first run**\n1. Run `sql/01-schema.sql` against your Postgres\n2. Put your Drive folder id in *List KB Files*, replacing `KB_FOLDER_ID`\n3. Put your reviewer address in *Request Human Approval*, *Escalate To Human Queue*\n   and *Send Metrics Digest*, replacing `SUPPORT_LEAD_EMAIL`\n4. Run segment A once, so the vector store is not empty\n5. Run segment B by hand on one ticket before you activate anything\n\n**It is deliberately conservative.** An empty knowledge base produces zero\ncitations, zero citations fail the gate, and a failed gate escalates. It does\nnot guess when it has nothing to cite.",
@@ -44,8 +44,8 @@
       ],
       "parameters": {
         "content": "## B · Deflection Pipeline\n### Two ways in, classify, policy, draft, critic, gate, deliver or escalate\n\n**PII is masked before any model sees the ticket** and restored only on the way\nback out, so email addresses and card numbers never reach a model vendor.\n\n**Policy routing runs before the model spends anything.** Billing, refunds,\nsecurity and legal never auto-answer, no matter how confident the draft looks.\nThat is a business rule, not a model decision, so it lives in a Switch.\n\n**The gate is an AND of five conditions, not one score:** critic overall at\nleast 8, verdict = send, drafter confidence at least 0.7, at least one citation,\nand zero unsupported claims. Any single failure routes to a human.",
-        "height": 1120,
-        "width": 4900,
+        "height": 1500,
+        "width": 3300,
         "color": 5
       }
     },
@@ -56,7 +56,7 @@
       "typeVersion": 1,
       "position": [
         -1420,
-        800
+        1160
       ],
       "parameters": {
         "content": "## C · Weekly Metrics\n### Deflection rate, escalation reasons, and the KB gaps behind them\n\nMondays 07:00. The column worth reading is not the deflection rate, it is\n`kb_gaps`: that is the drafting agent telling you, in its own words, which\ndocuments you have not written yet.",
@@ -400,7 +400,7 @@
       "typeVersion": 1,
       "position": [
         -180,
-        80
+        60
       ],
       "parameters": {
         "model": "openai/gpt-5.6-luna",
@@ -417,7 +417,7 @@
       "typeVersion": 1.3,
       "position": [
         80,
-        80
+        60
       ],
       "parameters": {
         "schemaType": "manual",
@@ -559,8 +559,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        880,
-        480
+        940,
+        240
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -576,8 +576,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        520,
-        120
+        540,
+        60
       ],
       "parameters": {
         "model": "anthropic/claude-opus-5",
@@ -593,8 +593,8 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        520,
-        480
+        540,
+        400
       ],
       "parameters": {
         "model": "text-embedding-3-small",
@@ -609,8 +609,8 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
       "typeVersion": 1.3,
       "position": [
-        520,
-        300
+        540,
+        240
       ],
       "parameters": {
         "mode": "retrieve-as-tool",
@@ -638,8 +638,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        780,
-        120
+        800,
+        60
       ],
       "parameters": {
         "schemaType": "manual",
@@ -653,7 +653,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        600,
+        620,
         -160
       ],
       "parameters": {
@@ -676,8 +676,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
       "typeVersion": 1,
       "position": [
-        1260,
-        120
+        1280,
+        60
       ],
       "parameters": {
         "model": "openai/gpt-5.6-luna",
@@ -693,8 +693,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        1520,
-        120
+        1540,
+        60
       ],
       "parameters": {
         "schemaType": "manual",
@@ -708,7 +708,7 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        1040,
+        1060,
         -160
       ],
       "parameters": {
@@ -724,7 +724,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1380,
+        1400,
         -160
       ],
       "parameters": {
@@ -738,7 +738,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1600,
+        1620,
         -160
       ],
       "parameters": {
@@ -808,8 +808,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
-        -280
+        60,
+        620
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
@@ -822,8 +822,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2480,
-        -280
+        280,
+        620
       ],
       "parameters": {
         "conditions": {
@@ -856,8 +856,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2700,
-        -360
+        500,
+        540
       ],
       "parameters": {
         "resource": "message",
@@ -877,8 +877,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2700,
-        -180
+        500,
+        700
       ],
       "parameters": {
         "resource": "message",
@@ -898,8 +898,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        2920,
-        -280
+        740,
+        620
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -915,8 +915,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1820,
-        -20
+        -380,
+        620
       ],
       "parameters": {
         "resource": "message",
@@ -952,8 +952,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2040,
-        -20
+        -160,
+        620
       ],
       "parameters": {
         "conditions": {
@@ -987,8 +987,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2260,
-        220
+        1020,
+        860
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
@@ -1001,8 +1001,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2480,
-        220
+        1240,
+        860
       ],
       "parameters": {
         "resource": "message",
@@ -1023,8 +1023,8 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        2700,
-        220
+        1460,
+        860
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -1041,7 +1041,7 @@
       "typeVersion": 1.3,
       "position": [
         -780,
-        940
+        1300
       ],
       "parameters": {
         "rule": {
@@ -1066,7 +1066,7 @@
       "typeVersion": 2.6,
       "position": [
         -560,
-        940
+        1300
       ],
       "parameters": {
         "operation": "executeQuery",
@@ -1081,7 +1081,7 @@
       "typeVersion": 2,
       "position": [
         -340,
-        940
+        1300
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
@@ -1095,7 +1095,7 @@
       "typeVersion": 2.2,
       "position": [
         -120,
-        940
+        1300
       ],
       "parameters": {
         "resource": "message",
