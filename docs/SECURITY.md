@@ -98,7 +98,7 @@ If you handle anything financially sensitive, keep the restricted list wide.
 
 That is the entire point of the template, so it cannot be defended away — only bounded. The bounds are the five gate conditions and the policy routing. The default thresholds are strict enough that a cold start escalates almost everything.
 
-Do not loosen them because week one had a low deflection rate. Read the outcome breakdown query in `sql/01-schema.sql` first: if the blocker is `citation_count = 0`, the fix is writing documentation, not lowering the bar.
+Do not loosen them because week one had a low auto-answer rate. Read the outcome breakdown query in `sql/01-schema.sql` first: if the blocker is `citation_count = 0`, the fix is writing documentation, not lowering the bar.
 
 ### Knowledge base poisoning
 

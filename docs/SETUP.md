@@ -56,7 +56,7 @@ Gmail and Drive OAuth in n8n both need a Google Cloud project with the respectiv
 
 ## 3. Import the workflow
 
-**Workflows → Import from File** → `workflows/support-deflection-desk.json`.
+**Workflows → Import from File** → `workflows/support-reply-agent.json`.
 
 You get 51 nodes in three sticky-note frames. Nothing is active yet.
 
@@ -130,7 +130,7 @@ Open **Ticket From Gmail** → **Fetch Test Event**, then execute the workflow s
 | Classify Ticket | `policy_class` is what you would have picked |
 | Draft Grounded Answer | `citations` is non-empty and the `quote` values really appear in your docs |
 | Critic Review | `issues` reads like something a colleague would say |
-| Deflection Gate | Which branch, and does it match your reading of the scores |
+| Quality Gate | Which branch, and does it match your reading of the scores |
 
 **Expect the first ticket to escalate.** With a small knowledge base the drafter usually cannot fully ground an answer, `unsupported_claims` is non-empty, and the gate fails. That is the design working, not a bug. Read the approval email it produced.
 

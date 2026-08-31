@@ -1,4 +1,4 @@
--- Support Deflection Desk — schema
+-- Support Reply Agent — schema
 --
 -- Run this once against the Postgres database the workflow points at, before
 -- the first execution. Four objects:

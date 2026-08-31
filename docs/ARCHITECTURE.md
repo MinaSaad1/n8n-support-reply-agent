@@ -57,9 +57,9 @@ The loader attaches `doc_id`, `doc_title` and `doc_url` as chunk metadata. That 
 
 ---
 
-## Segment B — Deflection Pipeline
+## Segment B — Reply Pipeline
 
-![Segment B](../screenshots/segment-b-deflection-pipeline.png)
+![Segment B](../screenshots/segment-b-reply-pipeline.png)
 
 ### Intake
 
@@ -115,7 +115,7 @@ A non-empty `unsupported_claims` list caps groundedness at 5, stated in the prom
 
 ### The gate
 
-`Merge Draft And Verdict` collapses ticket, draft and verdict into one record. `Deflection Gate` is an If node with five ANDed conditions:
+`Merge Draft And Verdict` collapses ticket, draft and verdict into one record. `Quality Gate` is an If node with five ANDed conditions:
 
 ```
 critic_overall     >= 8
@@ -129,7 +129,7 @@ Five separate conditions rather than one composite score, because a composite le
 
 ### Delivery and the human loop
 
-Pass → `Unmask Answer` → `Choose Delivery Channel` → Gmail `reply` for the Gmail path (keeps the thread) or Gmail `send` for the webhook path (no message to reply to) → `Log Deflection Outcome`.
+Pass → `Unmask Answer` → `Choose Delivery Channel` → Gmail `reply` for the Gmail path (keeps the thread) or Gmail `send` for the webhook path (no message to reply to) → `Log Sent Reply`.
 
 Fail → `Request Human Approval`, a Gmail `sendAndWait` with a two-button approval, capped at four hours. The email carries the customer's question, the draft, all five gate readings, the critic's objections, the ungrounded claims, and the sources. A reviewer can decide without opening n8n.
 
@@ -148,9 +148,9 @@ That backward link from `Approval Granted` into `Unmask Answer` is intentional: 
 
 One CTE over the last seven days, aggregated into a single row with two `jsonb_agg` sub-selects, then formatted to HTML in a Code node and emailed.
 
-The useful output is `kb_gaps`: `kb_gap_note` grouped by category and counted. That is the drafting agent naming the documents that should exist, ranked by how often their absence cost you a deflection. It is a documentation backlog written by the thing that needed the documentation.
+The useful output is `kb_gaps`: `kb_gap_note` grouped by category and counted. That is the drafting agent naming the documents that should exist, ranked by how often their absence cost you a auto-answering. It is a documentation backlog written by the thing that needed the documentation.
 
-Deflection rate excludes `suppressed` rows, so spam volume cannot flatter the number.
+Auto-answer rate excludes `suppressed` rows, so spam volume cannot flatter the number.
 
 ---
 

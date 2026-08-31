@@ -1,4 +1,4 @@
-# n8n Support Deflection Desk
+# n8n Support Reply Agent
 
 ![Canvas](screenshots/canvas.png)
 
@@ -19,8 +19,8 @@ Everything is in a single workflow file. Import once, and you have all three seg
 | Segment | Trigger | What it does |
 |---|---|---|
 | **A** Knowledge Base Ingest | Manual, or nightly 02:00 | Drive folder → chunks → pgvector, only re-embedding what changed |
-| **B** Deflection Pipeline | Gmail poll, or webhook | Ticket in → cited reply, or an escalation a human can act on |
-| **C** Weekly Metrics | Mondays 07:00 | Deflection rate, escalation reasons, and the KB gaps behind them |
+| **B** Reply Pipeline | Gmail poll, or webhook | Ticket in → cited reply, or an escalation a human can act on |
+| **C** Weekly Metrics | Mondays 07:00 | Auto-answer rate, escalation reasons, and the KB gaps behind them |
 
 ## What makes it different from "an AI answers your email"
 
@@ -65,7 +65,7 @@ Webhook ────┘                                                  │
               │  gpt-5.6-luna         │                                     │
               └───────────┬───────────┘                                     │
                           ▼                                                 │
-                   Deflection Gate                                          │
+                     Quality Gate                                           │
                    │              │                                         │
               pass │              │ fail                                    │
                    ▼              ▼                                         │
@@ -98,7 +98,7 @@ Postgres is the only piece with no easy substitute. Everything else can be swapp
 Full walkthrough in [docs/SETUP.md](docs/SETUP.md). The short version:
 
 1. Run [`sql/01-schema.sql`](sql/01-schema.sql) against your Postgres
-2. Import [`workflows/support-deflection-desk.json`](workflows/support-deflection-desk.json)
+2. Import [`workflows/support-reply-agent.json`](workflows/support-reply-agent.json)
 3. Attach credentials to every node showing a warning
 4. Replace `KB_FOLDER_ID` in **List KB Files** with your Drive folder id
 5. Replace `SUPPORT_LEAD_EMAIL` in **Request Human Approval**, **Escalate To Human Queue** and **Send Metrics Digest**

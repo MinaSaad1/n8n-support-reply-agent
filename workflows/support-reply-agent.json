@@ -1,5 +1,5 @@
 {
-  "name": "Support Deflection Desk",
+  "name": "Support Reply Agent",
   "nodes": [
     {
       "id": "sticky-readme",
@@ -11,7 +11,7 @@
         -1040
       ],
       "parameters": {
-        "content": "# Support Deflection Desk\n\nOne canvas, three segments, one import. It answers the tickets it can prove an\nanswer for, and escalates the ones it cannot.\n\n**The idea:** a drafting agent writes a grounded answer out of your own docs,\nthen a **second model from a different vendor** grades that answer before\nanything is sent. Only drafts that survive the grader go out on their own.\nEverything else reaches a human with the draft and the grader's objections\nattached, so reviewing is faster than writing from scratch.\n\n**Segments**\n- **A** Knowledge Base Ingest, Drive folder to pgvector, change-detected\n- **B** Deflection Pipeline, ticket in, cited reply or escalation out\n- **C** Weekly Metrics, deflection rate, escalations, and the KB gaps behind them\n\n**Before the first run**\n1. Run `sql/01-schema.sql` against your Postgres\n2. Put your Drive folder id in *List KB Files*, replacing `KB_FOLDER_ID`\n3. Put your reviewer address in *Request Human Approval*, *Escalate To Human Queue*\n   and *Send Metrics Digest*, replacing `SUPPORT_LEAD_EMAIL`\n4. Run segment A once, so the vector store is not empty\n5. Run segment B by hand on one ticket before you activate anything\n\n**It is deliberately conservative.** An empty knowledge base produces zero\ncitations, zero citations fail the gate, and a failed gate escalates. It does\nnot guess when it has nothing to cite.",
+        "content": "# Support Reply Agent\n\nOne canvas, three segments, one import. It answers the tickets it can prove an\nanswer for, and escalates the ones it cannot.\n\n**The idea:** a drafting agent writes a grounded answer out of your own docs,\nthen a **second model from a different vendor** grades that answer before\nanything is sent. Only drafts that survive the grader go out on their own.\nEverything else reaches a human with the draft and the grader's objections\nattached, so reviewing is faster than writing from scratch.\n\n**Segments**\n- **A** Knowledge Base Ingest, Drive folder to pgvector, change-detected\n- **B** Reply Pipeline, ticket in, cited reply or escalation out\n- **C** Weekly Metrics, auto-answer rate, escalations, and the KB gaps behind them\n\n**Before the first run**\n1. Run `sql/01-schema.sql` against your Postgres\n2. Put your Drive folder id in *List KB Files*, replacing `KB_FOLDER_ID`\n3. Put your reviewer address in *Request Human Approval*, *Escalate To Human Queue*\n   and *Send Metrics Digest*, replacing `SUPPORT_LEAD_EMAIL`\n4. Run segment A once, so the vector store is not empty\n5. Run segment B by hand on one ticket before you activate anything\n\n**It is deliberately conservative.** An empty knowledge base produces zero\ncitations, zero citations fail the gate, and a failed gate escalates. It does\nnot guess when it has nothing to cite.",
         "height": 720,
         "width": 640,
         "color": 7
@@ -43,7 +43,7 @@
         -380
       ],
       "parameters": {
-        "content": "## B · Deflection Pipeline\n### Two ways in, classify, policy, draft, critic, gate, deliver or escalate\n\n**PII is masked before any model sees the ticket** and restored only on the way\nback out, so email addresses and card numbers never reach a model vendor.\n\n**Policy routing runs before the model spends anything.** Billing, refunds,\nsecurity and legal never auto-answer, no matter how confident the draft looks.\nThat is a business rule, not a model decision, so it lives in a Switch.\n\n**The gate is an AND of five conditions, not one score:** critic overall at\nleast 8, verdict = send, drafter confidence at least 0.7, at least one citation,\nand zero unsupported claims. Any single failure routes to a human.",
+        "content": "## B · Reply Pipeline\n### Two ways in, classify, policy, draft, critic, gate, deliver or escalate\n\n**PII is masked before any model sees the ticket** and restored only on the way\nback out, so email addresses and card numbers never reach a model vendor.\n\n**Policy routing runs before the model spends anything.** Billing, refunds,\nsecurity and legal never auto-answer, no matter how confident the draft looks.\nThat is a business rule, not a model decision, so it lives in a Switch.\n\n**The gate is an AND of five conditions, not one score:** critic overall at\nleast 8, verdict = send, drafter confidence at least 0.7, at least one citation,\nand zero unsupported claims. Any single failure routes to a human.",
         "height": 1500,
         "width": 3300,
         "color": 5
@@ -59,7 +59,7 @@
         1160
       ],
       "parameters": {
-        "content": "## C · Weekly Metrics\n### Deflection rate, escalation reasons, and the KB gaps behind them\n\nMondays 07:00. The column worth reading is not the deflection rate, it is\n`kb_gaps`: that is the drafting agent telling you, in its own words, which\ndocuments you have not written yet.",
+        "content": "## C · Weekly Metrics\n### Auto-answer rate, escalation reasons, and the KB gaps behind them\n\nMondays 07:00. The column worth reading is not the auto-answer rate, it is\n`kb_gaps`: that is the drafting agent telling you, in its own words, which\ndocuments you have not written yet.",
         "height": 420,
         "width": 1700,
         "color": 3
@@ -733,8 +733,8 @@
       }
     },
     {
-      "id": "deflection-gate",
-      "name": "Deflection Gate",
+      "id": "quality-gate",
+      "name": "Quality Gate",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
@@ -894,7 +894,7 @@
     },
     {
       "id": "log-outcome",
-      "name": "Log Deflection Outcome",
+      "name": "Log Sent Reply",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
@@ -1061,7 +1061,7 @@
     },
     {
       "id": "metrics-query",
-      "name": "Query Deflection Metrics",
+      "name": "Query Reply Metrics",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
@@ -1070,7 +1070,7 @@
       ],
       "parameters": {
         "operation": "executeQuery",
-        "query": "with w as (\n  select t.category,\n         a.outcome,\n         a.critic_overall,\n         a.kb_gap_note\n  from support_answers a\n  join support_tickets t on t.ticket_ref = a.ticket_ref\n  where a.created_at >= now() - interval '7 days'\n)\nselect\n  (select count(*) from w)::int                                 as tickets,\n  (select count(*) from w where outcome = 'auto_sent')::int     as auto_deflected,\n  (select count(*) from w where outcome = 'approved_sent')::int as human_approved,\n  (select count(*) from w where outcome = 'escalated')::int     as escalated,\n  (select count(*) from w where outcome = 'suppressed')::int    as suppressed,\n  (select round(100.0 * count(*) filter (where outcome = 'auto_sent')\n                / nullif(count(*) filter (where outcome <> 'suppressed'), 0), 1)\n     from w)                                                    as deflection_rate_pct,\n  (select round(avg(critic_overall), 2) from w where critic_overall is not null)\n                                                                as avg_critic_score,\n  (select coalesce(jsonb_agg(to_jsonb(g)), '[]'::jsonb) from (\n     select category, kb_gap_note, count(*)::int as hits\n     from w\n     where kb_gap_note is not null and kb_gap_note <> ''\n     group by 1, 2\n     order by 3 desc\n     limit 8\n   ) g)                                                         as kb_gaps,\n  (select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) from (\n     select category, count(*)::int as hits\n     from w\n     where outcome = 'escalated'\n     group by 1\n     order by 2 desc\n     limit 8\n   ) r)                                                         as escalation_categories",
+        "query": "with w as (\n  select t.category,\n         a.outcome,\n         a.critic_overall,\n         a.kb_gap_note\n  from support_answers a\n  join support_tickets t on t.ticket_ref = a.ticket_ref\n  where a.created_at >= now() - interval '7 days'\n)\nselect\n  (select count(*) from w)::int                                 as tickets,\n  (select count(*) from w where outcome = 'auto_sent')::int     as auto_answered automatically,\n  (select count(*) from w where outcome = 'approved_sent')::int as human_approved,\n  (select count(*) from w where outcome = 'escalated')::int     as escalated,\n  (select count(*) from w where outcome = 'suppressed')::int    as suppressed,\n  (select round(100.0 * count(*) filter (where outcome = 'auto_sent')\n                / nullif(count(*) filter (where outcome <> 'suppressed'), 0), 1)\n     from w)                                                    as auto_answer_rate_pct,\n  (select round(avg(critic_overall), 2) from w where critic_overall is not null)\n                                                                as avg_critic_score,\n  (select coalesce(jsonb_agg(to_jsonb(g)), '[]'::jsonb) from (\n     select category, kb_gap_note, count(*)::int as hits\n     from w\n     where kb_gap_note is not null and kb_gap_note <> ''\n     group by 1, 2\n     order by 3 desc\n     limit 8\n   ) g)                                                         as kb_gaps,\n  (select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) from (\n     select category, count(*)::int as hits\n     from w\n     where outcome = 'escalated'\n     group by 1\n     order by 2 desc\n     limit 8\n   ) r)                                                         as escalation_categories",
         "options": {}
       }
     },
@@ -1085,7 +1085,7 @@
       ],
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// HTML only, so there is no newline escaping to get wrong.\nconst m = $json;\nconst gaps = Array.isArray(m.kb_gaps) ? m.kb_gaps : [];\nconst cats = Array.isArray(m.escalation_categories) ? m.escalation_categories : [];\n\nfunction row(label, value) {\n  return '<tr><td style=\"padding:4px 16px 4px 0\">' + label\n    + '</td><td><b>' + value + '</b></td></tr>';\n}\n\nconst gapRows = gaps.length\n  ? gaps.map(function (g) {\n      return '<li>' + g.category + ' (' + g.hits + 'x): ' + g.kb_gap_note + '</li>';\n    }).join('')\n  : '<li>No gaps reported. Either coverage is good, or volume was low.</li>';\n\nconst catRows = cats.length\n  ? cats.map(function (c) {\n      return '<li>' + c.category + ': ' + c.hits + '</li>';\n    }).join('')\n  : '<li>Nothing escalated this week.</li>';\n\nconst html =\n  '<h2>Support deflection, last 7 days</h2>' +\n  '<table>' +\n  row('Tickets handled', m.tickets) +\n  row('Answered automatically', m.auto_deflected) +\n  row('Sent after human approval', m.human_approved) +\n  row('Escalated', m.escalated) +\n  row('Suppressed as noise', m.suppressed) +\n  row('Deflection rate', m.deflection_rate_pct == null ? 'n/a' : m.deflection_rate_pct + '%') +\n  row('Average critic score', m.avg_critic_score == null ? 'n/a' : m.avg_critic_score + '/10') +\n  '</table>' +\n  '<h3>Documents that should exist but do not</h3><ul>' + gapRows + '</ul>' +\n  '<h3>Where escalations came from</h3><ul>' + catRows + '</ul>' +\n  '<p style=\"color:#666\">Deflection rate excludes suppressed noise, so it reflects real tickets only.</p>';\n\nreturn { json: Object.assign({}, m, { digest_html: html }) };"
+        "jsCode": "// HTML only, so there is no newline escaping to get wrong.\nconst m = $json;\nconst gaps = Array.isArray(m.kb_gaps) ? m.kb_gaps : [];\nconst cats = Array.isArray(m.escalation_categories) ? m.escalation_categories : [];\n\nfunction row(label, value) {\n  return '<tr><td style=\"padding:4px 16px 4px 0\">' + label\n    + '</td><td><b>' + value + '</b></td></tr>';\n}\n\nconst gapRows = gaps.length\n  ? gaps.map(function (g) {\n      return '<li>' + g.category + ' (' + g.hits + 'x): ' + g.kb_gap_note + '</li>';\n    }).join('')\n  : '<li>No gaps reported. Either coverage is good, or volume was low.</li>';\n\nconst catRows = cats.length\n  ? cats.map(function (c) {\n      return '<li>' + c.category + ': ' + c.hits + '</li>';\n    }).join('')\n  : '<li>Nothing escalated this week.</li>';\n\nconst html =\n  '<h2>Support replies, last 7 days</h2>' +\n  '<table>' +\n  row('Tickets handled', m.tickets) +\n  row('Answered automatically', m.auto_answered automatically) +\n  row('Sent after human approval', m.human_approved) +\n  row('Escalated', m.escalated) +\n  row('Suppressed as noise', m.suppressed) +\n  row('Auto-answer rate', m.auto_answer_rate_pct == null ? 'n/a' : m.auto_answer_rate_pct + '%') +\n  row('Average critic score', m.avg_critic_score == null ? 'n/a' : m.avg_critic_score + '/10') +\n  '</table>' +\n  '<h3>Documents that should exist but do not</h3><ul>' + gapRows + '</ul>' +\n  '<h3>Where escalations came from</h3><ul>' + catRows + '</ul>' +\n  '<p style=\"color:#666\">Auto-answer rate excludes suppressed noise, so it reflects real tickets only.</p>';\n\nreturn { json: Object.assign({}, m, { digest_html: html }) };"
       }
     },
     {
@@ -1101,7 +1101,7 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "SUPPORT_LEAD_EMAIL",
-        "subject": "=Support deflection weekly · {{ $json.deflection_rate_pct || 0 }}% deflected",
+        "subject": "=Support replies weekly · {{ $json.auto_answer_rate_pct || 0 }}% answered automatically",
         "emailType": "html",
         "message": "={{ $json.digest_html }}",
         "options": {
@@ -1328,14 +1328,14 @@
       "main": [
         [
           {
-            "node": "Deflection Gate",
+            "node": "Quality Gate",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Deflection Gate": {
+    "Quality Gate": {
       "main": [
         [
           {
@@ -1386,7 +1386,7 @@
       "main": [
         [
           {
-            "node": "Log Deflection Outcome",
+            "node": "Log Sent Reply",
             "type": "main",
             "index": 0
           }
@@ -1397,7 +1397,7 @@
       "main": [
         [
           {
-            "node": "Log Deflection Outcome",
+            "node": "Log Sent Reply",
             "type": "main",
             "index": 0
           }
@@ -1459,14 +1459,14 @@
       "main": [
         [
           {
-            "node": "Query Deflection Metrics",
+            "node": "Query Reply Metrics",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Query Deflection Metrics": {
+    "Query Reply Metrics": {
       "main": [
         [
           {
