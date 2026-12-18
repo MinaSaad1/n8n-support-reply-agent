@@ -111,7 +111,7 @@ select count(*) from support_kb_vectors;
 select doc_title, doc_version, ingested_at from support_kb_ledger;
 ```
 
-If `support_kb_vectors` is empty, the rest of the workflow cannot work — the gate requires citations, and there is nothing to cite.
+If `support_kb_vectors` is empty, the rest of the workflow cannot work, the gate requires citations, and there is nothing to cite.
 
 Run it a second time. It should insert nothing new and finish almost instantly, because the ledger matches. That is the change detection working. If it re-embeds everything on the second run, check that `List KB Files` has `version` in its returned fields.
 
@@ -142,7 +142,7 @@ Only after a manual run you are happy with:
 
 1. Deactivate anything you do not want. Removing the `Ticket From Helpdesk` webhook, or the whole metrics segment, is a safe edit
 2. Attach the Header Auth credential if you are keeping the webhook
-3. Decide on execution data retention — see [SECURITY.md](SECURITY.md#data-flow-and-where-the-sensitive-parts-go)
+3. Decide on execution data retention: see [SECURITY.md](SECURITY.md#data-flow-and-where-the-sensitive-parts-go)
 4. **Activate**
 
 The Gmail trigger polls every two minutes, ingest runs nightly at 02:00, and the digest arrives Monday at 07:00.
@@ -151,16 +151,16 @@ The Gmail trigger polls every two minutes, ingest runs nightly at 02:00, and the
 
 ## Troubleshooting
 
-**"relation support_kb_vectors does not exist"** — the schema was not run, or was run against a different database than the credential points at.
+**"relation support_kb_vectors does not exist"**: the schema was not run, or was run against a different database than the credential points at.
 
-**Ingest re-embeds everything every night** — `version` is missing from `List KB Files` → `options.fields`, so every file looks changed.
+**Ingest re-embeds everything every night**: `version` is missing from `List KB Files` → `options.fields`, so every file looks changed.
 
-**Every ticket escalates, forever** — check `select count(*) from support_kb_vectors` first. If it is zero, segment A never succeeded. If it is healthy, run the outcome breakdown query at the bottom of `sql/01-schema.sql` to see which gate condition is failing.
+**Every ticket escalates, forever**: check `select count(*) from support_kb_vectors` first. If it is zero, segment A never succeeded. If it is healthy, run the outcome breakdown query at the bottom of `sql/01-schema.sql` to see which gate condition is failing.
 
-**"Dimension mismatch" on insert** — the vector column is 1536 but the embedding model returns something else. Either set `dimensions: 1536` on both embedding nodes, or drop the table and recreate it at the width your model returns.
+**"Dimension mismatch" on insert**: the vector column is 1536 but the embedding model returns something else. Either set `dimensions: 1536` on both embedding nodes, or drop the table and recreate it at the width your model returns.
 
-**Agent errors with a parser failure** — the drafting model returned something the schema rejected. `onError: continueErrorOutput` sends these to escalation, so nothing is lost. If it is frequent, set `autoFix: true` on **Draft Schema**, which costs an extra model call per failure.
+**Agent errors with a parser failure**: the drafting model returned something the schema rejected. `onError: continueErrorOutput` sends these to escalation, so nothing is lost. If it is frequent, set `autoFix: true` on **Draft Schema**, which costs an extra model call per failure.
 
-**Approval email arrives but clicking does nothing** — n8n needs a reachable `WEBHOOK_URL`. On a local instance the approval link points at `localhost` and only works from that machine.
+**Approval email arrives but clicking does nothing**: n8n needs a reachable `WEBHOOK_URL`. On a local instance the approval link points at `localhost` and only works from that machine.
 
-**Postgres node returns no rows and the branch stops** — that is n8n's default. `Fetch Ingest Ledger` has **Always Output Data** on for exactly this reason. If you add another query node whose empty result should not halt the branch, set the same flag.
+**Postgres node returns no rows and the branch stops**: that is n8n's default. `Fetch Ingest Ledger` has **Always Output Data** on for exactly this reason. If you add another query node whose empty result should not halt the branch, set the same flag.
