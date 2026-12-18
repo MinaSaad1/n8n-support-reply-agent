@@ -8,7 +8,7 @@ A drafting agent writes a grounded reply out of your own documentation. Then a *
 
 ![n8n](https://img.shields.io/badge/n8n-template-EA4B71?logo=n8n) ![pgvector](https://img.shields.io/badge/RAG-pgvector-336791?logo=postgresql) ![LangChain](https://img.shields.io/badge/LangChain-Tools%20Agent-121212) ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-> Part of the **[n8n-ai-agents catalog](https://github.com/MinaSaad1/n8n-ai-agents)** — see the catalog for the shared [architecture principles](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/architecture-principles.md), [security framework](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/security-framework.md), and [output conventions](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/output-conventions.md) every template follows.
+> Part of the **[n8n-ai-agents catalog](https://github.com/MinaSaad1/n8n-ai-agents)**. See the catalog for the shared [architecture principles](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/architecture-principles.md), [security framework](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/security-framework.md), and [output conventions](https://github.com/MinaSaad1/n8n-ai-agents/blob/main/docs/output-conventions.md) every template follows.
 
 ---
 
@@ -131,9 +131,9 @@ See [docs/SECURITY.md](docs/SECURITY.md) for the full threat model, including pr
 
 ## Docs
 
-- [Architecture](docs/ARCHITECTURE.md) — every node, why it exists, and the item-linking rules that make the Code nodes work
-- [Security](docs/SECURITY.md) — PII handling, prompt injection, SQL parameterisation, least-privilege roles
-- [Setup](docs/SETUP.md) — the full first-run walkthrough
+- [Architecture](docs/ARCHITECTURE.md): every node, why it exists, and the item-linking rules that make the Code nodes work
+- [Security](docs/SECURITY.md): PII handling, prompt injection, SQL parameterisation, least-privilege roles
+- [Setup](docs/SETUP.md): the full first-run walkthrough
 
 ## License
 
