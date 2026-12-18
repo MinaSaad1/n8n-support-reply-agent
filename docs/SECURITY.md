@@ -58,7 +58,7 @@ The one place worth watching if you edit the workflow: `Purge Old Chunks` filter
 
 ### Database privilege
 
-The schema file ships a least-privilege role. Grant `select, insert, update, delete` on exactly the four tables and nothing else. Do not point n8n at a superuser or the database owner, the workflow needs no DDL after setup, and an injection that did get through would be limited to four tables.
+The schema file ships a least-privilege role. Grant `select, insert, update, delete` on exactly the four tables and nothing else. Do not point n8n at a superuser or the database owner. The workflow needs no DDL after setup, and an injection that did get through would be limited to four tables.
 
 ### Policy classes that never auto-answer
 

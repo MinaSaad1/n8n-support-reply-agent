@@ -111,7 +111,7 @@ select count(*) from support_kb_vectors;
 select doc_title, doc_version, ingested_at from support_kb_ledger;
 ```
 
-If `support_kb_vectors` is empty, the rest of the workflow cannot work, the gate requires citations, and there is nothing to cite.
+If `support_kb_vectors` is empty, the rest of the workflow cannot work: the gate requires citations, and there is nothing to cite.
 
 Run it a second time. It should insert nothing new and finish almost instantly, because the ledger matches. That is the change detection working. If it re-embeds everything on the second run, check that `List KB Files` has `version` in its returned fields.
 
